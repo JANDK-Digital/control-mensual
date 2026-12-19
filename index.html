@@ -8581,7 +8581,7 @@
   </div>
 
   <script src="nube-config.js"></script>
-  <script src="vendor/supabase.js"></script>
+  <script src="supabase-lib.js"></script>
 
   <script>
     /* ============================================================
@@ -8758,8 +8758,17 @@
       var tarjeta = document.getElementById('nubeCard');
       var CM = window.CM, App = window.CMApp;
       /* Sin configurar (o sin datos cargados): la app funciona solo en el equipo */
-      if (!tarjeta || !CM || !App || !cfg.url || !cfg.key || !window.supabase) return;
+      if (!tarjeta || !CM || !App || !cfg.url || !cfg.key) return;
       tarjeta.hidden = false;
+
+      /* Hay claves pero no se pudo cargar la librería de la nube: se explica en pantalla en vez de ocultar todo */
+      if (!window.supabase) {
+        document.getElementById('nubeSalida').hidden = true;
+        var aviso = document.getElementById('nubeError');
+        aviso.textContent = 'La nube está configurada, pero falta el archivo «supabase-lib.js» en tu sitio web. Súbelo a la carpeta principal de tu repositorio de GitHub (junto a index.html) y recarga la app.';
+        aviso.hidden = false;
+        return;
+      }
 
       var $ = function (id) { return document.getElementById(id); };
       var sb = window.supabase.createClient(cfg.url, cfg.key, {
