@@ -3,15 +3,14 @@
    - Los DATOS del usuario NO pasan por aquí: viven en su navegador (localStorage / IndexedDB).
    - Para publicar una versión nueva, cambia VERSION: los usuarios verán el aviso "Actualizar". */
 
-const VERSION = 'v1.2.0';
+const VERSION = 'v1.2.1';
 const CACHE = 'control-mensual-' + VERSION;
 
+/* Archivos imprescindibles: si falta alguno, la instalación falla */
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './nube-config.js',
-  './vendor/supabase.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
@@ -19,10 +18,19 @@ const PRECACHE = [
   './fonts/plus-jakarta-sans-latin-wght-normal.woff2',
   './fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2'
 ];
+/* Archivos opcionales (la nube): si faltan en el sitio, la app se instala igual */
+const OPCIONALES = [
+  './nube-config.js',
+  './supabase-lib.js'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(PRECACHE))
+    caches.open(CACHE).then(cache =>
+      cache.addAll(PRECACHE).then(() =>
+        Promise.all(OPCIONALES.map(url => cache.add(url).catch(() => null)))
+      )
+    )
   );
   /* No se llama a skipWaiting() aquí: la versión nueva espera a que el usuario toque "Actualizar",
      para no recargar la app en medio de un registro. */
