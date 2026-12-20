@@ -8,6 +8,27 @@
   <meta name="theme-color" content="#F2F5FB">
   <link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='180' y1='0' x2='850' y2='0'%3E%3Cstop offset='0' stop-color='%2314E4F6'/%3E%3Cstop offset='.5' stop-color='%238FD97A'/%3E%3Cstop offset='.82' stop-color='%23FFC800'/%3E%3Cstop offset='1' stop-color='%23FFA61A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1024' height='1024' rx='224' fill='%230B1120'/%3E%3Cg transform='translate(512 512) scale(1.2) translate(-512 -503)' fill='none' stroke='url(%23g)' stroke-width='62' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M300 388H428V615A100 100 0 0 1 228 615V602'/%3E%3Cpath d='M561 372V738M648 592L782 740'/%3E%3Cpath d='M398 632L549 480L584 552L768 336' stroke-width='50'/%3E%3Cpath d='M722 292L836 246L819 370Z' fill='url(%23g)' stroke-width='24'/%3E%3C/g%3E%3C/svg%3E">
 
+  <script src="nube-config.js"></script>
+  <script>
+    /* Si la nube está activada y esta persona aún no inició sesión, se muestra la pantalla de bienvenida
+       ANTES de pintar la app, para que no se vea ni un instante. */
+    (function () {
+      try {
+        var c = window.CM_NUBE || {};
+        if (!c.url || !c.key) return;
+        if (/type=recovery|access_token=/.test(location.hash)) return;     /* viene del enlace del correo */
+        var reg = null, id = null;
+        try { reg = JSON.parse(localStorage.getItem('cm-perfiles-v1') || 'null'); } catch (e) {}
+        try { id = sessionStorage.getItem('cm-perfil-pestana'); } catch (e) {}
+        var lista = (reg && reg.list) || [{ id: 'principal' }];
+        if (!lista.some(function (p) { return p.id === id; })) {
+          id = (reg && lista.some(function (p) { return p.id === reg.last; })) ? reg.last : lista[0].id;
+        }
+        var ses = JSON.parse(localStorage.getItem('cm-auth-' + id) || 'null');
+        if (!(ses && ses.user && ses.refresh_token)) document.documentElement.classList.add('necesita-cuenta');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
@@ -3006,6 +3027,27 @@
     .pay-all { margin-top: .45rem; padding: 0; border: 0; background: none; color: var(--brand); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
     #dbSummary .sum-chip-val { overflow-wrap: anywhere; }
 
+    /* ---- Bienvenida (instalar + cuenta) ---- */
+    #gate { display: none; position: fixed; inset: 0; z-index: 99990; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background: var(--bg); padding: 1.2rem; place-items: start center; }
+    html.necesita-cuenta #gate { display: grid; }
+    html.necesita-cuenta body > *:not(#gate):not(#cmElegir):not(script):not(style):not(svg):not(link) { display: none !important; }
+    .gate-caja { width: min(440px, 100%); margin: auto; padding: 1rem 0 2rem; text-align: center; }
+    .gate-logo { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 14px 30px rgba(37, 99, 235, .25); }
+    .gate-caja h1 { margin: .7rem 0 .2rem; font-size: 1.75rem; letter-spacing: -.02em; }
+    .gate-sub { margin: 0 0 1.1rem; color: var(--muted); font-size: .95rem; }
+    .gate-paso { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1rem 1.05rem 1.1rem; margin-top: .9rem; box-shadow: var(--shadow-sm); }
+    .gate-paso[hidden] { display: none; }
+    .gate-paso-cab { display: flex; align-items: center; gap: .65rem; }
+    .gate-paso-cab h2 { margin: 0; font-size: 1.02rem; }
+    .gate-num { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 800; font-size: .85rem; }
+    .gate-paso > p { margin: .55rem 0 0; font-size: .86rem; color: var(--ink-2); line-height: 1.5; }
+    .gate-paso > .btn { width: 100%; margin-top: .85rem; justify-content: center; }
+    .gate-paso .seg { margin-top: .85rem; width: 100%; display: flex; }
+    .gate-paso .seg button { flex: 1; }
+    .gate-paso .nube-form { margin-top: .85rem; }
+    .gate-pie { margin: 1.1rem 0 0; font-size: .78rem; color: var(--muted); line-height: 1.5; }
+
     /* ---- Cuenta y nube ---- */
     .nube-form { display: grid; gap: .6rem; margin-top: .9rem; }
     .nube-botones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
@@ -3035,6 +3077,39 @@
   </style>
 </head>
 <body>
+
+  <!-- ============ BIENVENIDA: instalar la app y crear la cuenta ============ -->
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitulo">
+    <div class="gate-caja">
+      <img class="gate-logo" src="icons/icon-192.png" alt="" width="84" height="84">
+      <h1 id="gateTitulo">Control Mensual</h1>
+      <p class="gate-sub">Tus gastos, presupuestos y deudas, siempre contigo.</p>
+
+      <section class="gate-paso" id="gateInstalar" hidden>
+        <div class="gate-paso-cab"><span class="gate-num">1</span><h2>Instala la app</h2></div>
+        <p id="gateInstalarTexto"></p>
+        <button type="button" class="btn btn-primary" id="gateBtnInstalar" hidden><svg class="ic"><use href="#i-download"/></svg>Instalar app</button>
+      </section>
+
+      <section class="gate-paso" id="gateCuenta">
+        <div class="gate-paso-cab"><span class="gate-num" id="gateNum2">2</span><h2 id="gatePaso2">Crea tu cuenta</h2></div>
+        <div class="seg" role="group" aria-label="Elegir una opción">
+          <button type="button" class="is-active" data-gate-modo="crear">Crear cuenta</button>
+          <button type="button" data-gate-modo="entrar">Ya tengo cuenta</button>
+        </div>
+        <div class="nube-form">
+          <input type="email" class="input" id="gateCorreo" placeholder="Correo electrónico" autocomplete="email" inputmode="email" aria-label="Correo electrónico">
+          <input type="password" class="input" id="gatePass" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="new-password" aria-label="Contraseña">
+        </div>
+        <button type="button" class="btn btn-primary" id="gateEnviar">Crear mi cuenta</button>
+        <button type="button" class="nube-link" id="gateOlvide" hidden>¿Olvidaste tu contraseña?</button>
+        <p class="field-error" id="gateError" role="alert" hidden></p>
+        <p class="field-hint" id="gateInfo" role="status" hidden></p>
+      </section>
+
+      <p class="gate-pie">Tus datos se guardan en tu cuenta y solo tú puedes verlos. La app funciona también sin internet.</p>
+    </div>
+  </div>
 
   <!-- ICONOS -->
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
@@ -3392,7 +3467,7 @@
               </article>
             </div>
           </div>
-          <footer class="view-foot">© 2026 JandK</footer>
+          <footer class="view-foot">© JandK</footer>
         </section>
 
         <!-- ============ MOVIMIENTOS ============ -->
@@ -3432,7 +3507,7 @@
 
           <div class="summary-strip" id="listSummary" hidden></div>
           <div id="txList"></div>
-          <footer class="view-foot">© 2026 JandK</footer>
+          <footer class="view-foot">© JandK</footer>
         </section>
 
         <!-- ============ GASTOS FIJOS ============ -->
@@ -3502,7 +3577,7 @@
             <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
             <p>Los gastos fijos <strong>automáticos</strong> se agregan solos a tus movimientos al llegar su día de pago (o al iniciar el mes, según elijas). Los <strong>manuales</strong> quedan pendientes para que los registres con un clic. Si un mes tiene menos días (como febrero), los días 29 a 31 se ajustan al último día. Pausar o eliminar un gasto fijo nunca borra los pagos ya registrados.</p>
           </div>
-          <footer class="view-foot">© 2026 JandK</footer>
+          <footer class="view-foot">© JandK</footer>
         </section>
 
         <!-- ============ PRESUPUESTOS ============ -->
@@ -3599,7 +3674,7 @@
             <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
             <p>Los límites son mensuales y se aplican a todos los meses. Cada categoría muestra su color mientras está en orden, cambia a <strong>ámbar</strong> desde el 80 % y a <strong>rojo</strong> si superas el tope.</p>
           </div>
-          <footer class="view-foot">© 2026 JandK</footer>
+          <footer class="view-foot">© JandK</footer>
         </section>
 
         <!-- ============ AJUSTES ============ -->
@@ -3643,7 +3718,7 @@
             <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
             <p>Las deudas y sus abonos son <strong>independientes</strong>: no se suman a tus gastos del mes ni cambian tus presupuestos. Cada deuda tiene su propio saldo.</p>
           </div>
-          <footer class="view-foot">© 2026 JandK</footer>
+          <footer class="view-foot">© JandK</footer>
         </section>
 
         <section class="view" id="view-ajustes" aria-labelledby="titleAjustes" hidden>
@@ -3880,7 +3955,7 @@
             <p class="field-hint" style="margin-top:.85rem">Puedes eliminar cualquier categoría de gastos o ingresos. Si tiene movimientos, eliges si pasan a otra categoría o si se eliminan con ella. Solo debe quedar al menos una categoría de cada tipo.</p>
           </article>
 
-          <footer class="view-foot">© 2026 JandK</footer>
+          <footer class="view-foot">© JandK</footer>
         </section>
       </main>
     </div>
@@ -8596,7 +8671,6 @@
     <button type="button" class="btn btn-primary btn-sm" id="updBtn">Actualizar</button>
   </div>
 
-  <script src="nube-config.js"></script>
   <script src="supabase-lib.js"></script>
 
   <script>
@@ -8692,7 +8766,31 @@
       var abiertaComoArchivo = location.protocol === 'file:';
       var sinConexionSegura = !window.isSecureContext && !abiertaComoArchivo;
 
+      /* Paso 1 de la pantalla de bienvenida */
+      var gateInstalar = $('gateInstalar'), gateTexto = $('gateInstalarTexto'), gateBtn = $('gateBtnInstalar');
+      function mostrarInstalarGate() {
+        if (!gateInstalar) return;
+        var num2 = $('gateNum2');
+        if (yaInstalada) { gateInstalar.hidden = true; if (num2) num2.textContent = '1'; return; }
+        gateInstalar.hidden = false;
+        if (num2) num2.textContent = '2';
+        if (abiertaComoArchivo || sinConexionSegura) {
+          gateBtn.hidden = true;
+          gateTexto.textContent = 'Estás abriendo la app como un archivo guardado en este equipo y así no se puede instalar. Ábrela desde su enlace de internet (empieza con https://).';
+        } else if (promptInstalar) {
+          gateBtn.hidden = false;
+          gateTexto.textContent = 'Instálala para abrirla desde tu pantalla de inicio, como cualquier app, y usarla incluso sin internet.';
+        } else if (esIOS) {
+          gateBtn.hidden = true;
+          gateTexto.textContent = 'En iPhone o iPad: toca el botón Compartir de Safari y elige «Agregar a pantalla de inicio». Luego abre la app desde su ícono e inicia sesión con tu correo: tus datos aparecerán.';
+        } else {
+          gateBtn.hidden = true;
+          gateTexto.textContent = 'Abre el menú ⋮ de Chrome y elige «Instalar app» (o «Agregar a pantalla de inicio»). Es opcional, pero así queda como una app más en tu celular.';
+        }
+      }
+
       function mostrarInstalar() {
+        mostrarInstalarGate();
         if (!tarjetaInstalar || yaInstalada) return;
         tarjetaInstalar.hidden = false;
         if (abiertaComoArchivo || sinConexionSegura) {
@@ -8720,6 +8818,11 @@
         if (tarjetaInstalar) tarjetaInstalar.hidden = true;
       });
       if (btnInstalar) btnInstalar.addEventListener('click', function () {
+        if (!promptInstalar) return;
+        promptInstalar.prompt();
+        promptInstalar.userChoice.then(function () { promptInstalar = null; mostrarInstalar(); });
+      });
+      if (gateBtn) gateBtn.addEventListener('click', function () {
         if (!promptInstalar) return;
         promptInstalar.prompt();
         promptInstalar.userChoice.then(function () { promptInstalar = null; mostrarInstalar(); });
@@ -8773,12 +8876,14 @@
       var cfg = window.CM_NUBE || {};
       var tarjeta = document.getElementById('nubeCard');
       var CM = window.CM, App = window.CMApp;
+      var quitarBienvenida = function () { document.documentElement.classList.remove('necesita-cuenta'); };
       /* Sin configurar (o sin datos cargados): la app funciona solo en el equipo */
-      if (!tarjeta || !CM || !App || !cfg.url || !cfg.key) return;
+      if (!tarjeta || !CM || !App || !cfg.url || !cfg.key) { if (!(CM && CM.esperando)) quitarBienvenida(); return; }
       tarjeta.hidden = false;
 
       /* Hay claves pero no se pudo cargar la librería de la nube: se explica en pantalla en vez de ocultar todo */
       if (!window.supabase) {
+        quitarBienvenida();       /* sin librería no se puede pedir cuenta: la app queda usable y se explica el problema */
         document.getElementById('nubeSalida').hidden = true;
         var aviso = document.getElementById('nubeError');
         aviso.textContent = 'La nube está configurada, pero falta el archivo «supabase-lib.js» en tu sitio web. Súbelo a la carpeta principal de tu repositorio de GitHub (junto a index.html) y recarga la app.';
@@ -8796,7 +8901,14 @@
         auth: { storageKey: 'cm-auth-' + CM.perfil, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' }
       });
       var META = CM.claveDatos(CM.perfil) + ':nube';
-      var sesion = null, ocupado = false, timer = null, ultimoOk = 0, codigo = '', ultimoError = '';
+      var sesion = null, ocupado = false, timer = null, ultimoOk = 0, codigo = '', ultimoError = '', sesionCargada = false;
+      /* Sesión guardada en este equipo: permite abrir la app sin internet aunque la clave ya haya caducado */
+      function sesionGuardada() {
+        try {
+          var j = JSON.parse(localStorage.getItem('cm-auth-' + CM.perfil) || 'null');
+          return j && j.user && j.refresh_token ? j : null;
+        } catch (e) { return null; }
+      }
 
       function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       function metaVacia() { return { uid: null, base: null, dirty: false, fotos: {} }; }
@@ -8866,6 +8978,7 @@
           : 'Guarda tus datos en tu cuenta para no perderlos si cambias, pierdes o te roban el celular.';
         if (dentro) $('nubeQuien').innerHTML = 'Sesión iniciada como <strong>' + esc(sesion.user.email) + '</strong>';
         pintarEstado();
+        actualizarBienvenida();
       }
       function mostrarError(msg) { var e = $('nubeError'); e.textContent = msg || ''; e.hidden = !msg; }
       function mostrarInfo(msg) { var e = $('nubeInfo'); e.textContent = msg || ''; e.hidden = !msg; }
@@ -9062,6 +9175,68 @@
         $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); guardarPass(); } });
       });
 
+      /* ---------- Pantalla de bienvenida: la app se abre solo con cuenta ---------- */
+      var modoBienvenida = 'crear';
+      function bvError(m) { var e = $('gateError'); e.textContent = m || ''; e.hidden = !m; }
+      function bvInfo(m) { var e = $('gateInfo'); e.textContent = m || ''; e.hidden = !m; }
+      function ponModo(m) {
+        modoBienvenida = m;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-gate-modo]'), function (b) { b.classList.toggle('is-active', b.getAttribute('data-gate-modo') === m); });
+        $('gatePaso2').textContent = m === 'crear' ? 'Crea tu cuenta' : 'Inicia sesión';
+        $('gateEnviar').textContent = m === 'crear' ? 'Crear mi cuenta' : 'Iniciar sesión';
+        $('gateOlvide').hidden = m !== 'entrar';
+        $('gatePass').setAttribute('autocomplete', m === 'crear' ? 'new-password' : 'current-password');
+        bvError(''); bvInfo('');
+      }
+      function actualizarBienvenida() {
+        if (!sesionCargada) return;                      /* todavía se está leyendo la sesión guardada */
+        var necesita = !sesion && !sesionGuardada();
+        var raiz = document.documentElement, estaba = raiz.classList.contains('necesita-cuenta');
+        raiz.classList.toggle('necesita-cuenta', necesita);
+        if (estaba && !necesita) { window.scrollTo(0, 0); App.refrescar(); }
+        if (!estaba && necesita) { $('gateCorreo').value = ''; $('gatePass').value = ''; ponModo('crear'); }
+      }
+      async function enviarBienvenida() {
+        bvError(''); bvInfo('');
+        var correo = $('gateCorreo').value.trim(), clave = $('gatePass').value;
+        if (!/^\S+@\S+\.\S+$/.test(correo)) { bvError('Escribe un correo válido.'); $('gateCorreo').focus(); return; }
+        if (clave.length < 6) { bvError('La contraseña debe tener al menos 6 caracteres.'); $('gatePass').focus(); return; }
+        $('gateEnviar').disabled = true;
+        try {
+          var creando = modoBienvenida === 'crear';
+          var r = creando ? await sb.auth.signUp({ email: correo, password: clave }) : await sb.auth.signInWithPassword({ email: correo, password: clave });
+          if (r.error) throw r.error;
+          if (!r.data.session) { ponModo('entrar'); bvInfo('Te enviamos un correo para confirmar tu cuenta. Confírmalo y luego inicia sesión aquí.'); return; }
+          sesion = r.data.session;
+          await alIniciar();
+          $('gatePass').value = '';
+        } catch (e) {
+          var msg = traducir(e);
+          if (/ya tiene una cuenta/.test(msg)) ponModo('entrar');
+          bvError(msg);
+        } finally { $('gateEnviar').disabled = false; }
+      }
+      async function olvideBienvenida() {
+        bvError(''); bvInfo('');
+        var correo = $('gateCorreo').value.trim();
+        if (!/^\S+@\S+\.\S+$/.test(correo)) { bvError('Escribe arriba tu correo y vuelve a tocar «¿Olvidaste tu contraseña?».'); $('gateCorreo').focus(); return; }
+        $('gateOlvide').disabled = true;
+        try {
+          var r = await sb.auth.resetPasswordForEmail(correo, { redirectTo: DIRECCION_APP });
+          if (r.error) throw r.error;
+          bvInfo('Si ese correo tiene una cuenta, te enviamos un enlace para crear una contraseña nueva. Revisa tu bandeja de entrada y también la carpeta de spam.');
+        } catch (e) { bvError(traducir(e)); }
+        finally { $('gateOlvide').disabled = false; }
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('[data-gate-modo]'), function (b) {
+        b.addEventListener('click', function () { ponModo(b.getAttribute('data-gate-modo')); });
+      });
+      $('gateEnviar').addEventListener('click', enviarBienvenida);
+      $('gateOlvide').addEventListener('click', olvideBienvenida);
+      ['gateCorreo', 'gatePass'].forEach(function (id) {
+        $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); enviarBienvenida(); } });
+      });
+
       /* La app avisa cada vez que guarda un cambio */
       window.CMNube = {
         activo: function () { return !!sesion; },
@@ -9079,10 +9254,15 @@
         else if (ses && sesion) { sesion = ses; }
       });
       sb.auth.getSession().then(function (r) {
-        sesion = r.data && r.data.session ? r.data.session : null;
+        sesion = r.data && r.data.session ? r.data.session : sesionGuardada();   /* sin internet se usa la sesión guardada */
+        sesionCargada = true;
         pintar();
         if (modoRecuperar || enlaceMalo) irAAjustes();
-        if (enlaceMalo) { mostrarError('El enlace venció o ya se usó. Pide uno nuevo con «¿Olvidaste tu contraseña?».'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+        if (enlaceMalo) {
+          mostrarError('El enlace venció o ya se usó. Pide uno nuevo con «¿Olvidaste tu contraseña?».');
+          if (!sesion) { ponModo('entrar'); bvError('El enlace venció o ya se usó. Escribe tu correo y toca «¿Olvidaste tu contraseña?» para recibir uno nuevo.'); }
+          try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        }
         if (sesion && !modoRecuperar) sincronizar();
       });
 
