@@ -3016,6 +3016,7 @@
     .nube-estado.is-sync { color: var(--brand); } .nube-estado.is-sync::before { background: var(--brand); }
     .nube-estado.is-warn { color: var(--amber-text); } .nube-estado.is-warn::before { background: var(--amber); }
     .nube-estado.is-error { color: var(--danger-text); } .nube-estado.is-error::before { background: var(--danger); }
+    .nube-link { display: block; margin-top: .85rem; padding: 0; border: 0; background: none; color: var(--brand); font: inherit; font-size: .82rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .nube-check { display: flex; align-items: flex-start; gap: .5rem; margin-top: .9rem; font-size: .8rem; color: var(--muted); line-height: 1.4; cursor: pointer; }
     .nube-check input { margin-top: .15rem; flex: none; }
 
@@ -3391,7 +3392,7 @@
               </article>
             </div>
           </div>
-          <footer class="view-foot">© JandK</footer>
+          <footer class="view-foot">© 2026 JandK</footer>
         </section>
 
         <!-- ============ MOVIMIENTOS ============ -->
@@ -3431,7 +3432,7 @@
 
           <div class="summary-strip" id="listSummary" hidden></div>
           <div id="txList"></div>
-          <footer class="view-foot">© JandK</footer>
+          <footer class="view-foot">© 2026 JandK</footer>
         </section>
 
         <!-- ============ GASTOS FIJOS ============ -->
@@ -3501,7 +3502,7 @@
             <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
             <p>Los gastos fijos <strong>automáticos</strong> se agregan solos a tus movimientos al llegar su día de pago (o al iniciar el mes, según elijas). Los <strong>manuales</strong> quedan pendientes para que los registres con un clic. Si un mes tiene menos días (como febrero), los días 29 a 31 se ajustan al último día. Pausar o eliminar un gasto fijo nunca borra los pagos ya registrados.</p>
           </div>
-          <footer class="view-foot">© JandK</footer>
+          <footer class="view-foot">© 2026 JandK</footer>
         </section>
 
         <!-- ============ PRESUPUESTOS ============ -->
@@ -3598,7 +3599,7 @@
             <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
             <p>Los límites son mensuales y se aplican a todos los meses. Cada categoría muestra su color mientras está en orden, cambia a <strong>ámbar</strong> desde el 80 % y a <strong>rojo</strong> si superas el tope.</p>
           </div>
-          <footer class="view-foot">© JandK</footer>
+          <footer class="view-foot">© 2026 JandK</footer>
         </section>
 
         <!-- ============ AJUSTES ============ -->
@@ -3642,7 +3643,7 @@
             <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
             <p>Las deudas y sus abonos son <strong>independientes</strong>: no se suman a tus gastos del mes ni cambian tus presupuestos. Cada deuda tiene su propio saldo.</p>
           </div>
-          <footer class="view-foot">© JandK</footer>
+          <footer class="view-foot">© 2026 JandK</footer>
         </section>
 
         <section class="view" id="view-ajustes" aria-labelledby="titleAjustes" hidden>
@@ -3676,6 +3677,7 @@
                     <button type="button" class="btn btn-primary btn-sm" id="nubeEntrar">Iniciar sesión</button>
                     <button type="button" class="btn btn-ghost btn-sm" id="nubeCrear">Crear cuenta</button>
                   </div>
+                  <button type="button" class="nube-link" id="nubeOlvide">¿Olvidaste tu contraseña?</button>
                 </div>
 
                 <div id="nubeEntro" hidden>
@@ -3683,10 +3685,24 @@
                   <p class="nube-estado" id="nubeEstado" role="status"></p>
                   <div class="nube-botones">
                     <button type="button" class="btn btn-primary btn-sm" id="nubeSync"><svg class="ic"><use href="#i-repeat"/></svg>Sincronizar ahora</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="nubeCambiar">Cambiar contraseña</button>
                     <button type="button" class="btn btn-ghost btn-sm" id="nubeSalir">Cerrar sesión</button>
                   </div>
                   <label class="nube-check"><input type="checkbox" id="nubeBorrar"> Al cerrar sesión, borrar también los datos de este equipo (recomendado si no es tu celular)</label>
                 </div>
+
+                <div id="nubeRecuperar" hidden>
+                  <p class="nube-quien"><strong id="nubeRecTitulo">Crea tu nueva contraseña</strong></p>
+                  <div class="nube-form">
+                    <input type="password" class="input" id="nubeNueva" placeholder="Nueva contraseña (mínimo 6 caracteres)" autocomplete="new-password" aria-label="Nueva contraseña">
+                    <input type="password" class="input" id="nubeNueva2" placeholder="Repite la nueva contraseña" autocomplete="new-password" aria-label="Repite la nueva contraseña">
+                  </div>
+                  <div class="nube-botones">
+                    <button type="button" class="btn btn-primary btn-sm" id="nubeGuardarPass">Guardar contraseña</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="nubeCancelarPass" hidden>Cancelar</button>
+                  </div>
+                </div>
+
 
                 <p class="field-error" id="nubeError" role="alert" hidden></p>
                 <p class="field-hint" id="nubeInfo" role="status" hidden></p>
@@ -3864,7 +3880,7 @@
             <p class="field-hint" style="margin-top:.85rem">Puedes eliminar cualquier categoría de gastos o ingresos. Si tiene movimientos, eliges si pasan a otra categoría o si se eliminan con ella. Solo debe quedar al menos una categoría de cada tipo.</p>
           </article>
 
-          <footer class="view-foot">© JandK</footer>
+          <footer class="view-foot">© 2026 JandK</footer>
         </section>
       </main>
     </div>
@@ -8771,8 +8787,13 @@
       }
 
       var $ = function (id) { return document.getElementById(id); };
+      /* Si la persona llegó desde el enlace del correo, la dirección trae una clave temporal (#access_token…&type=recovery) */
+      var hashInicial = location.hash || '';
+      var modoRecuperar = /type=recovery/.test(hashInicial), cambiandoLogueado = false;
+      var enlaceMalo = /error_code=otp_expired|error=access_denied/.test(hashInicial);
+      var DIRECCION_APP = new URL('./', location.href).href;
       var sb = window.supabase.createClient(cfg.url, cfg.key, {
-        auth: { storageKey: 'cm-auth-' + CM.perfil, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+        auth: { storageKey: 'cm-auth-' + CM.perfil, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' }
       });
       var META = CM.claveDatos(CM.perfil) + ':nube';
       var sesion = null, ocupado = false, timer = null, ultimoOk = 0, codigo = '', ultimoError = '';
@@ -8792,13 +8813,20 @@
       function traducir(err) {
         var t = String((err && (err.message || err.error_description)) || err || '');
         if (/invalid login credentials/i.test(t)) return 'Correo o contraseña incorrectos.';
+        if (/different from the old password|same_password/i.test(t)) return 'La nueva contraseña debe ser distinta a la anterior.';
+        if (/otp_expired|link is invalid|has expired|token has expired/i.test(t)) return 'El enlace venció o ya se usó. Pide uno nuevo con «¿Olvidaste tu contraseña?».';
+        if (/not authorized|authorized to send/i.test(t)) return 'Supabase aún no puede enviar correos a este usuario: falta configurar un servicio de correo (SMTP). Mira LEEME-NUBE.md.';
+        if (/error sending|smtp|unexpected_failure/i.test(t)) return 'No se pudo enviar el correo. Revisa la configuración de correo (SMTP) en Supabase. Mira LEEME-NUBE.md.';
         if (/already registered|already been registered/i.test(t)) return 'Ese correo ya tiene una cuenta. Inicia sesión.';
         if (/at least \d+ characters|weak password/i.test(t)) return 'La contraseña debe tener al menos 6 caracteres.';
         if (/email not confirmed/i.test(t)) return 'Debes confirmar tu correo antes de entrar (revisa tu bandeja de entrada).';
         if (/rate limit|too many|security purposes/i.test(t)) return 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
         if (/unable to validate email|invalid.*email|email.*invalid/i.test(t)) return 'Escribe un correo válido.';
         if (/failed to fetch|networkerror|network request|load failed/i.test(t)) return 'No hay conexión con el servidor. Revisa tu internet.';
-        if (/row-level security|permission denied|not found|relation .* does not exist/i.test(t)) return 'La nube aún no está preparada (falta ejecutar el script de Supabase).';
+        if (/schema cache|does not exist|could not find the table|PGRST205|42P01/i.test(t)) return 'No se encontró la tabla de datos en Supabase. Ejecuta el script supabase-setup.sql en el mismo proyecto de tus claves.';
+        if (/permission denied|42501/i.test(t) && !/row-level security/i.test(t)) return 'La tabla existe pero Supabase no da permiso de acceso. Vuelve a ejecutar el script supabase-setup.sql (incluye los permisos).';
+        if (/row-level security/i.test(t)) return 'Las reglas de seguridad rechazaron el guardado. Vuelve a ejecutar el script supabase-setup.sql completo.';
+        if (/jwt|invalid.*token|not authenticated/i.test(t)) return 'La sesión expiró. Cierra sesión y vuelve a entrar.';
         return 'Ocurrió un error. Inténtalo de nuevo.';
       }
 
@@ -8825,10 +8853,15 @@
       }
       function estado(c) { codigo = c; pintarEstado(); }
       function pintar() {
-        var dentro = !!sesion;
-        $('nubeSalida').hidden = dentro;
-        $('nubeEntro').hidden = !dentro;
-        $('nubeSub').textContent = dentro
+        var dentro = !!sesion, rec = modoRecuperar;
+        $('nubeSalida').hidden = dentro || rec;
+        $('nubeEntro').hidden = !dentro || rec;
+        $('nubeRecuperar').hidden = !rec;
+        $('nubeCancelarPass').hidden = !cambiandoLogueado;
+        $('nubeRecTitulo').textContent = cambiandoLogueado ? 'Cambiar tu contraseña' : 'Crea tu nueva contraseña';
+        $('nubeSub').textContent = rec
+          ? 'Elige una contraseña nueva para tu cuenta.'
+          : dentro
           ? 'Tus datos se guardan solos en tu cuenta. Si cambias de celular, inicia sesión y vuelven.'
           : 'Guarda tus datos en tu cuenta para no perderlos si cambias, pierdes o te roban el celular.';
         if (dentro) $('nubeQuien').innerHTML = 'Sesión iniciada como <strong>' + esc(sesion.user.email) + '</strong>';
@@ -8926,7 +8959,8 @@
           ultimoOk = Date.now(); ultimoError = ''; estado('ok');
         } catch (e) {
           console.warn('Sincronización:', e);
-          ultimoError = traducir(e); estado('error');
+          var det = ((e && e.code ? e.code + ': ' : '') + String((e && (e.message || e.error_description)) || e || '')).replace(/\s+/g, ' ').slice(0, 160);
+          ultimoError = traducir(e) + (det ? ' [Detalle técnico: ' + det + ']' : ''); estado('error');
         } finally { ocupado = false; }
       }
 
@@ -8986,6 +9020,48 @@
         $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); entrar(false); } });
       });
 
+      /* ---------- Contraseña olvidada o cambio de contraseña ---------- */
+      function irAAjustes() { var b = document.querySelector('[data-view="ajustes"]'); if (b) b.click(); }
+      async function olvide() {
+        mostrarError(''); mostrarInfo('');
+        var correo = $('nubeCorreo').value.trim();
+        if (!/^\S+@\S+\.\S+$/.test(correo)) { mostrarError('Escribe arriba tu correo y vuelve a tocar «¿Olvidaste tu contraseña?».'); $('nubeCorreo').focus(); return; }
+        $('nubeOlvide').disabled = true;
+        try {
+          var r = await sb.auth.resetPasswordForEmail(correo, { redirectTo: DIRECCION_APP });
+          if (r.error) throw r.error;
+          mostrarInfo('Si ese correo tiene una cuenta, te enviamos un enlace para crear una contraseña nueva. Revisa tu bandeja de entrada y también la carpeta de spam.');
+        } catch (e) { mostrarError(traducir(e)); }
+        finally { $('nubeOlvide').disabled = false; }
+      }
+      async function guardarPass() {
+        mostrarError(''); mostrarInfo('');
+        var a = $('nubeNueva').value, b = $('nubeNueva2').value;
+        if (a.length < 6) { mostrarError('La contraseña debe tener al menos 6 caracteres.'); $('nubeNueva').focus(); return; }
+        if (a !== b) { mostrarError('Las dos contraseñas no coinciden.'); $('nubeNueva2').focus(); return; }
+        $('nubeGuardarPass').disabled = true;
+        try {
+          var r = await sb.auth.updateUser({ password: a });
+          if (r.error) throw r.error;
+          var venia = !cambiandoLogueado;
+          modoRecuperar = false; cambiandoLogueado = false;
+          $('nubeNueva').value = ''; $('nubeNueva2').value = '';
+          try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+          if (venia) { var g = await sb.auth.getSession(); sesion = g.data && g.data.session ? g.data.session : sesion; }
+          pintar();
+          mostrarInfo('Contraseña cambiada. ¡Listo!');
+          if (sesion) { if (venia) await alIniciar(); else sincronizar(); }
+        } catch (e) { mostrarError(traducir(e)); }
+        finally { $('nubeGuardarPass').disabled = false; }
+      }
+      $('nubeOlvide').addEventListener('click', olvide);
+      $('nubeCambiar').addEventListener('click', function () { mostrarError(''); mostrarInfo(''); modoRecuperar = true; cambiandoLogueado = true; pintar(); $('nubeNueva').focus(); });
+      $('nubeCancelarPass').addEventListener('click', function () { modoRecuperar = false; cambiandoLogueado = false; mostrarError(''); pintar(); });
+      $('nubeGuardarPass').addEventListener('click', guardarPass);
+      ['nubeNueva', 'nubeNueva2'].forEach(function (id) {
+        $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); guardarPass(); } });
+      });
+
       /* La app avisa cada vez que guarda un cambio */
       window.CMNube = {
         activo: function () { return !!sesion; },
@@ -8998,13 +9074,16 @@
       };
 
       sb.auth.onAuthStateChange(function (evento, ses) {
-        if (evento === 'SIGNED_OUT') { sesion = null; pintar(); }
+        if (evento === 'PASSWORD_RECOVERY') { modoRecuperar = true; cambiandoLogueado = false; sesion = ses; pintar(); irAAjustes(); }
+        else if (evento === 'SIGNED_OUT') { sesion = null; pintar(); }
         else if (ses && sesion) { sesion = ses; }
       });
       sb.auth.getSession().then(function (r) {
         sesion = r.data && r.data.session ? r.data.session : null;
         pintar();
-        if (sesion) sincronizar();
+        if (modoRecuperar || enlaceMalo) irAAjustes();
+        if (enlaceMalo) { mostrarError('El enlace venció o ya se usó. Pide uno nuevo con «¿Olvidaste tu contraseña?».'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+        if (sesion && !modoRecuperar) sincronizar();
       });
 
       window.addEventListener('online', function () { programar(500); });
