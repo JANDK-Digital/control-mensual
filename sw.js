@@ -3,23 +3,23 @@
    - Los DATOS del usuario NO pasan por aquí: viven en su navegador (localStorage / IndexedDB).
    - Para publicar una versión nueva, cambia VERSION: los usuarios verán el aviso "Actualizar". */
 
-const VERSION = 'v1.4.0';
+const VERSION = 'v1.5.1';
 const CACHE = 'control-mensual-' + VERSION;
 
 /* Archivos imprescindibles: si falta alguno, la instalación falla */
 const PRECACHE = [
   './',
   './index.html',
-  './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/maskable-512.png',
-  './icons/apple-touch-icon.png',
-  './fonts/plus-jakarta-sans-latin-wght-normal.woff2',
-  './fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2'
+  './manifest.webmanifest'
 ];
-/* Archivos opcionales (la nube): si faltan en el sitio, la app se instala igual */
+/* Archivos opcionales: si alguno falta en el sitio, la app se instala igual */
 const OPCIONALES = [
+  './icono-192.png',
+  './icono-512.png',
+  './icono-adaptable-512.png',
+  './icono-iphone-180.png',
+  './fuente-latin.woff2',
+  './fuente-latin-ext.woff2',
   './nube-config.js',
   './supabase-lib.js'
 ];

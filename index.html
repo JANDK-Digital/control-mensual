@@ -30,7 +30,7 @@
     })();
   </script>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="icono-iphone-180.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Control">
@@ -39,10 +39,10 @@
   <style>
     /* Tipografía incluida en la app (funciona sin internet) */
     @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 200 800; font-display: swap;
-      src: url(fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2) format('woff2');
+      src: url(fuente-latin-ext.woff2) format('woff2');
       unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
     @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 200 800; font-display: swap;
-      src: url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format('woff2');
+      src: url(fuente-latin.woff2) format('woff2');
       unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
   </style>
 
@@ -3031,9 +3031,9 @@
     #gate { display: none; position: fixed; inset: 0; z-index: 99990; overflow-y: auto; -webkit-overflow-scrolling: touch;
       background: var(--bg); padding: 1.2rem; place-items: start center; }
     html.necesita-cuenta #gate { display: grid; }
-    html.necesita-cuenta body > *:not(#gate):not(#cmElegir):not(script):not(style):not(svg):not(link) { display: none !important; }
+    html.necesita-cuenta body > *:not(#gate):not(#cmElegir):not(#updBar):not(script):not(style):not(svg):not(link) { display: none !important; }
     .gate-caja { width: min(440px, 100%); margin: auto; padding: 1rem 0 2rem; text-align: center; }
-    .gate-logo { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 14px 30px rgba(37, 99, 235, .25); }
+    .gate-logo { display: block; margin: 0 auto; width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 14px 30px rgba(37, 99, 235, .25); }
     .gate-caja h1 { margin: .7rem 0 .2rem; font-size: 1.75rem; letter-spacing: -.02em; }
     .gate-sub { margin: 0 0 1.1rem; color: var(--muted); font-size: .95rem; }
     .gate-paso { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1rem 1.05rem 1.1rem; margin-top: .9rem; box-shadow: var(--shadow-sm); }
@@ -3046,6 +3046,13 @@
     .gate-paso .seg { margin-top: .85rem; width: 100%; display: flex; }
     .gate-paso .seg button { flex: 1; }
     .gate-paso .nube-form { margin-top: .85rem; }
+    .gate-bloqueado { opacity: .72; border-style: dashed; }
+    .gate-num-off { background: var(--muted); }
+    .gate-ok { margin: .8rem 0 0; padding: .7rem .85rem; border-radius: 12px; background: var(--cyan-soft); color: var(--cyan-text); border: 1px solid var(--cyan-border); font-size: .88rem; font-weight: 600; line-height: 1.5; }
+    .gate-ok[hidden] { display: none; }
+    .gate-version { margin: .5rem 0 0; font-size: .72rem; color: var(--muted); opacity: .8; }
+    html.necesita-cuenta .upd-bar { bottom: calc(1.4rem + env(safe-area-inset-bottom)); }
+    .gate-sin { text-align: center; margin: 1rem auto 0; color: var(--muted); font-weight: 600; }
     .gate-pie { margin: 1.1rem 0 0; font-size: .78rem; color: var(--muted); line-height: 1.5; }
 
     /* ---- Cuenta y nube ---- */
@@ -3069,7 +3076,7 @@
     .persona-acciones { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
     .persona-activa { font-size: .66rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
       padding: .15rem .5rem; border-radius: 999px; background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border); }
-    .upd-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(5.4rem + env(safe-area-inset-bottom)); z-index: 9500;
+    .upd-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(5.4rem + env(safe-area-inset-bottom)); z-index: 99999;
       display: flex; align-items: center; gap: .85rem; width: max-content; max-width: min(94vw, 460px); padding: .7rem .8rem .7rem 1rem;
       background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: 0 12px 34px rgba(11,18,32,.22); font-size: .86rem; font-weight: 600; }
     .upd-bar[hidden] { display: none; }
@@ -3081,7 +3088,7 @@
   <!-- ============ BIENVENIDA: instalar la app y crear la cuenta ============ -->
   <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitulo">
     <div class="gate-caja">
-      <img class="gate-logo" src="icons/icon-192.png" alt="" width="84" height="84">
+      <svg class="gate-logo" role="img" aria-label="Control Mensual" width="84" height="84" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><linearGradient id="gl-g" gradientUnits="userSpaceOnUse" x1="180" y1="0" x2="850" y2="0"><stop offset="0" stop-color="#14E4F6"/><stop offset=".5" stop-color="#8FD97A"/><stop offset=".82" stop-color="#FFC800"/><stop offset="1" stop-color="#FFA61A"/></linearGradient></defs><rect width="1024" height="1024" rx="224" fill="#0B1120"/><g transform="translate(512 512) scale(1.2) translate(-512 -503)" fill="none" stroke="url(#gl-g)" stroke-width="62" stroke-linejoin="round" stroke-linecap="round"><path d="M300 388H428V615A100 100 0 0 1 228 615V602"/><path d="M561 372V738M648 592L782 740"/><path d="M398 632L549 480L584 552L768 336" stroke-width="50"/><path d="M722 292L836 246L819 370Z" fill="url(#gl-g)" stroke-width="24"/></g></svg>
       <h1 id="gateTitulo">Control Mensual</h1>
       <p class="gate-sub">Tus gastos, presupuestos y deudas, siempre contigo.</p>
 
@@ -3089,6 +3096,13 @@
         <div class="gate-paso-cab"><span class="gate-num">1</span><h2>Instala la app</h2></div>
         <p id="gateInstalarTexto"></p>
         <button type="button" class="btn btn-primary" id="gateBtnInstalar" hidden><svg class="ic"><use href="#i-download"/></svg>Instalar app</button>
+        <button type="button" class="btn btn-ghost" id="gateCopiar" hidden>Copiar enlace</button>
+        <p class="gate-ok" id="gateInstaladaOk" role="status" hidden>¡Listo! Ahora abre <strong>Control Mensual</strong> desde su ícono en tu pantalla de inicio para crear tu cuenta.</p>
+      </section>
+
+      <section class="gate-paso gate-bloqueado" id="gateBloqueo" hidden>
+        <div class="gate-paso-cab"><span class="gate-num gate-num-off">2</span><h2>Crea tu cuenta</h2></div>
+        <p>🔒 Se activa cuando abras la app ya instalada, desde su ícono en tu pantalla de inicio.</p>
       </section>
 
       <section class="gate-paso" id="gateCuenta">
@@ -3107,7 +3121,10 @@
         <p class="field-hint" id="gateInfo" role="status" hidden></p>
       </section>
 
+      <button type="button" class="nube-link gate-sin" id="gateSinInstalar" hidden>¿No puedes instalarla? Continuar en el navegador</button>
+
       <p class="gate-pie">Tus datos se guardan en tu cuenta y solo tú puedes verlos. La app funciona también sin internet.</p>
+      <p class="gate-version" id="gateVersion">Versión 1.5.1</p>
     </div>
   </div>
 
@@ -3781,7 +3798,7 @@
 
                 <p class="field-error" id="nubeError" role="alert" hidden></p>
                 <p class="field-hint" id="nubeInfo" role="status" hidden></p>
-                <p class="field-hint" style="margin-top:.75rem">Cada cuenta ve solo sus propios datos. La app sigue funcionando sin internet y se sincroniza sola cuando vuelve la conexión.</p>
+                <p class="field-hint" style="margin-top:.75rem">Cada cuenta ve solo sus propios datos. La app sigue funcionando sin internet y se sincroniza sola cuando vuelve la conexión. <span style="opacity:.7">· Versión 1.5.1</span></p>
               </article>
 
               <article class="card card-pad mt">
@@ -8766,28 +8783,61 @@
       var abiertaComoArchivo = location.protocol === 'file:';
       var sinConexionSegura = !window.isSecureContext && !abiertaComoArchivo;
 
-      /* Paso 1 de la pantalla de bienvenida */
+      /* Pantalla de bienvenida: primero se instala la app y, ya instalada, se crea la cuenta */
       var gateInstalar = $('gateInstalar'), gateTexto = $('gateInstalarTexto'), gateBtn = $('gateBtnInstalar');
+      var gateBloqueo = $('gateBloqueo'), gateCuentaEl = $('gateCuenta'), gateSin = $('gateSinInstalar');
+      var gateCopiar = $('gateCopiar'), gateOk = $('gateInstaladaOk');
+      var acabaDeInstalar = false;
+      var enNavegadorDeApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|MicroMessenger|Messenger|TikTok|Snapchat|Telegram/i.test(ua);
+      function instaladaYa() {
+        return yaInstalada || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches
+          || window.navigator.standalone === true || /^android-app:/.test(document.referrer || '');
+      }
+      /* Se puede crear la cuenta si la app ya está instalada o si instalar no es posible/deseado */
+      function puedeRegistrar() {
+        var sinOpcion = abiertaComoArchivo || sinConexionSegura || !('serviceWorker' in navigator);
+        var eligio = false;
+        try { eligio = localStorage.getItem('cm-sin-instalar') === '1'; } catch (e) {}
+        return instaladaYa() || eligio || sinOpcion;
+      }
       function mostrarInstalarGate() {
         if (!gateInstalar) return;
-        var num2 = $('gateNum2');
-        if (yaInstalada) { gateInstalar.hidden = true; if (num2) num2.textContent = '1'; return; }
-        gateInstalar.hidden = false;
-        if (num2) num2.textContent = '2';
-        if (abiertaComoArchivo || sinConexionSegura) {
-          gateBtn.hidden = true;
-          gateTexto.textContent = 'Estás abriendo la app como un archivo guardado en este equipo y así no se puede instalar. Ábrela desde su enlace de internet (empieza con https://).';
+        var puede = puedeRegistrar(), instalando = !instaladaYa() && !puede;
+        gateInstalar.hidden = !instalando;
+        gateBloqueo.hidden = !instalando;
+        gateSin.hidden = !instalando;
+        gateCuentaEl.hidden = !puede;
+        var num2 = $('gateNum2'); if (num2) num2.textContent = instalando ? '2' : '1';
+        if (!instalando) return;
+        gateOk.hidden = !acabaDeInstalar;
+        gateCopiar.hidden = true;
+        if (acabaDeInstalar) { gateBtn.hidden = true; gateTexto.hidden = true; return; }
+        gateTexto.hidden = false;
+        if (enNavegadorDeApp) {
+          gateBtn.hidden = true; gateCopiar.hidden = false;
+          gateTexto.textContent = 'Estás dentro del navegador de otra app (WhatsApp, Facebook…), que no permite instalar. Abre este enlace en Chrome o Safari: toca ⋮ y elige «Abrir en el navegador», o copia el enlace y pégalo allí.';
         } else if (promptInstalar) {
           gateBtn.hidden = false;
-          gateTexto.textContent = 'Instálala para abrirla desde tu pantalla de inicio, como cualquier app, y usarla incluso sin internet.';
+          gateTexto.textContent = 'Instálala para abrirla desde tu pantalla de inicio, como cualquier app. Cuando termine, ábrela desde su ícono para crear tu cuenta.';
         } else if (esIOS) {
           gateBtn.hidden = true;
-          gateTexto.textContent = 'En iPhone o iPad: toca el botón Compartir de Safari y elige «Agregar a pantalla de inicio». Luego abre la app desde su ícono e inicia sesión con tu correo: tus datos aparecerán.';
+          gateTexto.textContent = 'En iPhone o iPad: toca el botón Compartir de Safari y elige «Agregar a pantalla de inicio». Después abre la app desde su ícono para crear tu cuenta.';
         } else {
           gateBtn.hidden = true;
-          gateTexto.textContent = 'Abre el menú ⋮ de Chrome y elige «Instalar app» (o «Agregar a pantalla de inicio»). Es opcional, pero así queda como una app más en tu celular.';
+          gateTexto.textContent = 'Abre el menú ⋮ de Chrome y elige «Instalar app» (o «Agregar a pantalla de inicio»). Después ábrela desde su ícono para crear tu cuenta.';
         }
       }
+      if (gateSin) gateSin.addEventListener('click', function () {
+        try { localStorage.setItem('cm-sin-instalar', '1'); } catch (e) {}
+        mostrarInstalarGate();
+      });
+      if (gateCopiar) gateCopiar.addEventListener('click', function () {
+        var enlace = new URL('./', location.href).href;
+        var listo = function () { gateCopiar.textContent = '¡Enlace copiado! Pégalo en Chrome o Safari'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(enlace).then(listo, function () { window.prompt('Copia este enlace:', enlace); });
+        else window.prompt('Copia este enlace:', enlace);
+      });
+      try { window.matchMedia('(display-mode: standalone)').addEventListener('change', mostrarInstalarGate); } catch (e) {}
 
       function mostrarInstalar() {
         mostrarInstalarGate();
@@ -8814,8 +8864,9 @@
         mostrarInstalar();
       });
       window.addEventListener('appinstalled', function () {
-        promptInstalar = null; yaInstalada = true;
+        promptInstalar = null; acabaDeInstalar = true;
         if (tarjetaInstalar) tarjetaInstalar.hidden = true;
+        mostrarInstalarGate();
       });
       if (btnInstalar) btnInstalar.addEventListener('click', function () {
         if (!promptInstalar) return;
