@@ -3055,6 +3055,34 @@
     .gate-sin { text-align: center; margin: 1rem auto 0; color: var(--muted); font-weight: 600; }
     .gate-pie { margin: 1.1rem 0 0; font-size: .78rem; color: var(--muted); line-height: 1.5; }
 
+    /* ---- Deudas: vencimientos y avisos ---- */
+    .debt-card.is-overdue::before { background: var(--danger); }
+    .debt-card.is-soon::before { background: var(--amber); }
+    .debt-state.is-overdue { background: var(--danger-soft); color: var(--danger-text); border-color: var(--danger-border); }
+    .debt-state.is-soon { background: var(--amber-soft); color: var(--amber-text); border-color: var(--amber-border); }
+    .debt-due { display: flex; align-items: flex-start; gap: .45rem; margin: .65rem 0 0; padding: .5rem .7rem; border-radius: 12px; font-size: .84rem; line-height: 1.4; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); }
+    .debt-due .ic { width: 15px; height: 15px; flex: none; margin-top: .12rem; }
+    .debt-due.is-overdue { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger-text); }
+    .debt-due.is-soon { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-text); }
+    .debt-alert { margin: 0 0 1rem; padding: .9rem 1rem; border-radius: 16px; background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--ink); }
+    .debt-alert.has-overdue { background: var(--danger-soft); border-color: var(--danger-border); }
+    .debt-alert-title { display: flex; align-items: center; gap: .5rem; margin: 0; font-weight: 800; font-size: .95rem; color: var(--amber-text); }
+    .debt-alert.has-overdue .debt-alert-title { color: var(--danger-text); }
+    .debt-alert-title .ic { width: 18px; height: 18px; flex: none; }
+    .debt-alert-list { list-style: none; margin: .65rem 0 0; padding: 0; display: grid; gap: .5rem; }
+    .debt-alert-item { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem .75rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+    .debt-alert-main { min-width: 0; }
+    .debt-alert-main strong { display: block; font-size: .9rem; overflow-wrap: anywhere; }
+    .debt-alert-main span { display: block; font-size: .76rem; color: var(--muted); line-height: 1.4; }
+    .debt-alert-item.is-overdue .debt-alert-main span { color: var(--danger-text); font-weight: 600; }
+    .debt-alert-link { margin-top: .7rem; }
+    /* En el Resumen los botones principales tienen otro estilo; en el aviso se mantiene el azul normal de la app */
+    #view-resumen .debt-alert .btn-primary { background: var(--brand-grad); color: #fff; border-color: transparent; box-shadow: var(--shadow-sm); }
+    #view-resumen .debt-alert .btn-primary:hover { background: var(--brand-grad-hover); border-color: transparent; }
+    .db-alert-days { display: inline-flex; align-items: center; gap: .4rem; font-size: .76rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+    .db-alert-days select { width: auto; padding: .3rem 1.6rem .3rem .5rem; min-height: 0; font-size: .8rem; }
+    .nav-count.is-alert, #navDebtCount { background: var(--danger); color: #fff; }
+
     /* ---- Cuenta y nube ---- */
     .nube-form { display: grid; gap: .6rem; margin-top: .9rem; }
     .nube-botones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
@@ -3124,7 +3152,7 @@
       <button type="button" class="nube-link gate-sin" id="gateSinInstalar" hidden>¿No puedes instalarla? Continuar en el navegador</button>
 
       <p class="gate-pie">Tus datos se guardan en tu cuenta y solo tú puedes verlos. La app funciona también sin internet.</p>
-      <p class="gate-version" id="gateVersion">Versión 1.5.1</p>
+      <p class="gate-version" id="gateVersion">Versión 1.6.0</p>
     </div>
   </div>
 
@@ -3302,6 +3330,7 @@
               <button type="button" class="btn btn-primary head-add" data-new-tx><svg class="ic"><use href="#i-plus"/></svg>Nuevo movimiento</button>
             </div>
           </div>
+          <div id="dbAlertHome"></div>
 
           <!-- Primer uso -->
           <article class="card onboard" id="onboarding" hidden>
@@ -3708,6 +3737,7 @@
             </div>
           </div>
 
+          <div id="dbAlertDeudas"></div>
           <div class="summary-strip" id="dbSummary" hidden></div>
 
           <article class="card card-pad card-accent-indigo" id="dbMainCard">
@@ -3727,6 +3757,10 @@
                 <button type="button" data-db-filter="paid">Pagadas</button>
               </div>
               <span class="pill pill-violet" id="dbFilterCount"></span>
+              <label class="db-alert-days">Avisar con
+                <select id="dbAlertDays" class="input select" aria-label="Días de anticipación para el aviso">
+                  <option value="1">1 día</option><option value="3">3 días</option><option value="7">7 días</option><option value="15">15 días</option><option value="30">30 días</option>
+                </select> de anticipación</label>
             </div>
             <div class="debt-list" id="dbList"></div>
           </article>
@@ -3798,7 +3832,7 @@
 
                 <p class="field-error" id="nubeError" role="alert" hidden></p>
                 <p class="field-hint" id="nubeInfo" role="status" hidden></p>
-                <p class="field-hint" style="margin-top:.75rem">Cada cuenta ve solo sus propios datos. La app sigue funcionando sin internet y se sincroniza sola cuando vuelve la conexión. <span style="opacity:.7">· Versión 1.5.1</span></p>
+                <p class="field-hint" style="margin-top:.75rem">Cada cuenta ve solo sus propios datos. La app sigue funcionando sin internet y se sincroniza sola cuando vuelve la conexión. <span style="opacity:.7">· Versión 1.6.0</span></p>
               </article>
 
               <article class="card card-pad mt">
@@ -4144,6 +4178,21 @@
               </div>
             </div>
 
+            <div class="form-grid cols">
+              <div class="field">
+                <label class="field-label" for="debtInstallment">Cuota mensual <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(opcional)</span></label>
+                <div class="amount-field">
+                  <span class="cur" data-cur>$</span>
+                  <input id="debtInstallment" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Cuota mensual">
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="debtDue">Vencimiento <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(opcional)</span></label>
+                <input id="debtDue" class="input" type="date" aria-label="Fecha de vencimiento">
+              </div>
+            </div>
+            <p class="field-hint" style="margin-top:-.4rem">El vencimiento es la fecha de tu próximo pago. La app te avisa antes de que llegue.</p>
+
             <div class="field">
               <label class="field-label" for="debtDesc">Descripción <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(opcional)</span></label>
               <textarea id="debtDesc" class="input" rows="3" maxlength="200" placeholder="Ej. Préstamo para la moto, a 12 cuotas" style="resize:vertical;min-height:4.6rem"></textarea>
@@ -4185,6 +4234,7 @@
                 <input id="payAmount" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Valor del abono">
               </div>
               <button type="button" class="pay-all" id="payAllBtn">Pagar todo el saldo</button>
+              <button type="button" class="pay-all" id="payInstBtn" hidden style="margin-left:.9rem"></button>
             </div>
 
             <div class="form-grid cols">
@@ -4201,6 +4251,11 @@
                   <option value="Otro">Otro</option>
                 </select>
               </div>
+            </div>
+
+            <div class="field" id="payCuotaBox" hidden>
+              <label class="nube-check" style="margin-top:0"><input type="checkbox" id="payCuotaChk"> Este abono es la cuota de este mes</label>
+              <p class="field-hint" id="payCuotaHint"></p>
             </div>
 
             <div class="field">
@@ -4657,7 +4712,7 @@
           budgets: {},
           monthlyBudget: 0,
           savingsGoal: 0,
-          settings: { name: '', currency: 'COP', theme: 'auto', logo: '' }
+          settings: { name: '', currency: 'COP', theme: 'auto', logo: '', debtAlertDays: 7 }
         };
       }
       function newId() {
@@ -4732,6 +4787,10 @@
           date: date,
           method: METHODS.includes(d.method) ? d.method : '',
           description: String(d.description || '').slice(0, 200),
+          installment: Math.abs(Number(d.installment)) || 0,
+          dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(d.dueDate)) ? String(d.dueDate) : '',
+          dueDay: (Number(d.dueDay) >= 1 && Number(d.dueDay) <= 31) ? Math.floor(Number(d.dueDay))
+            : (/^\d{4}-\d{2}-\d{2}$/.test(String(d.dueDate)) ? Number(String(d.dueDate).slice(8, 10)) : 0),
           payments: payments,
           createdAt: Number(d.createdAt) || Date.now()
         };
@@ -4764,6 +4823,7 @@
         result.settings = Object.assign(defaultSettings, raw.settings && typeof raw.settings === 'object' ? raw.settings : {});
         if (!CURRENCIES[result.settings.currency]) result.settings.currency = 'COP';
         if (!['light', 'dark', 'auto'].includes(result.settings.theme)) result.settings.theme = 'auto';
+        result.settings.debtAlertDays = [1, 3, 7, 15, 30].includes(Number(result.settings.debtAlertDays)) ? Number(result.settings.debtAlertDays) : 7;
         if (!isSafeImageData(result.settings.logo, 600000)) result.settings.logo = '';
         result.monthlyBudget = Math.max(0, Number(result.monthlyBudget) || 0);
         result.savingsGoal = Math.max(0, Number(result.savingsGoal) || 0);
@@ -5354,9 +5414,10 @@
         if (count) count.textContent = String(totals.list.length);
         const debtCount = $('#navDebtCount');
         if (debtCount) {
-          const pendientes = state.debts.filter(d => debtBalance(d) > 0).length;
-          debtCount.textContent = String(pendientes);
-          debtCount.hidden = pendientes === 0;
+          const atender = attentionDebts().length;
+          debtCount.textContent = String(atender);
+          debtCount.hidden = atender === 0;
+          debtCount.title = 'Deudas vencidas o por vencer';
         }
         const fxSum = fixedSummaryFor(selectedMonth);
         const fxCount = $('#navFixedCount');
@@ -6860,6 +6921,8 @@
       const debtDateInput = $('#debtDate');
       const debtMethodSelect = $('#debtMethod');
       const debtDescInput = $('#debtDesc');
+      const debtInstallmentInput = $('#debtInstallment');
+      const debtDueInput = $('#debtDue');
       const debtError = $('#debtError');
       const debtDeleteBtn = $('#debtDelete');
       const debtSaveBtn = $('#debtSave');
@@ -6869,6 +6932,9 @@
       const payMethodSelect = $('#payMethod');
       const payNoteInput = $('#payNote');
       const payError = $('#payError');
+      const payCuotaBox = $('#payCuotaBox');
+      const payCuotaChk = $('#payCuotaChk');
+      const payInstBtn = $('#payInstBtn');
 
       function debtPaid(debt) {
         return roundMoney(debt.payments.reduce((sum, p) => sum + p.amount, 0));
@@ -6882,6 +6948,69 @@
       }
       function findDebt(id) { return state.debts.find(d => d.id === id) || null; }
 
+      /* ---------- Vencimientos y cuotas ---------- */
+      function daysUntil(iso) { return Math.round((dateFromIso(iso) - dateFromIso(todayIso())) / 86400000); }
+      function alertDays() {
+        const n = Number(state.settings.debtAlertDays);
+        return [1, 3, 7, 15, 30].includes(n) ? n : 7;
+      }
+      /* Mismo día del mes siguiente (si el mes es más corto, el último día), recordando el día original */
+      function nextDueIso(debt) {
+        const base = dateFromIso(debt.dueDate);
+        const dia = debt.dueDay || base.getDate();
+        const objetivo = new Date(base.getFullYear(), base.getMonth() + 1, 1);
+        const ultimo = new Date(objetivo.getFullYear(), objetivo.getMonth() + 1, 0).getDate();
+        objetivo.setDate(Math.min(dia, ultimo));
+        return isoOf(objetivo);
+      }
+      function debtDue(debt) {
+        if (!debt.dueDate || debtBalance(debt) <= 0) return null;
+        const d = daysUntil(debt.dueDate);
+        if (d < 0) return { tipo: 'vencida', dias: -d, d: d };
+        if (d <= alertDays()) return { tipo: 'pronto', dias: d, d: d };
+        return { tipo: 'ok', dias: d, d: d };
+      }
+      function dueText(info) {
+        if (info.tipo === 'vencida') return info.dias === 1 ? 'Vencida desde ayer' : 'Vencida hace ' + info.dias + ' días';
+        if (info.dias === 0) return 'Vence hoy';
+        if (info.dias === 1) return 'Vence mañana';
+        return 'Vence en ' + info.dias + ' días';
+      }
+      function attentionDebts() {
+        return state.debts.map(d => ({ debt: d, info: debtDue(d) }))
+          .filter(x => x.info && x.info.tipo !== 'ok')
+          .sort((a, b) => a.info.d - b.info.d);
+      }
+      function debtAlertHTML(conEnlace) {
+        const lista = attentionDebts();
+        if (!lista.length) return '';
+        const venc = lista.filter(x => x.info.tipo === 'vencida').length;
+        const pronto = lista.length - venc;
+        const partes = [];
+        if (venc) partes.push(venc === 1 ? '1 deuda vencida' : venc + ' deudas vencidas');
+        if (pronto) partes.push(pronto === 1 ? '1 por vencer' : pronto + ' por vencer');
+        return '<div class="debt-alert' + (venc ? ' has-overdue' : '') + '" role="status">' +
+          '<p class="debt-alert-title">' + icon('clock') + 'Tienes ' + partes.join(' y ') + '</p>' +
+          '<ul class="debt-alert-list">' + lista.map(x =>
+            '<li class="debt-alert-item ' + (x.info.tipo === 'vencida' ? 'is-overdue' : 'is-soon') + '">' +
+              '<div class="debt-alert-main"><strong>' + escapeHTML(x.debt.name) + '</strong>' +
+              '<span>' + escapeHTML(dueText(x.info)) + ' · ' + escapeHTML(longDate(x.debt.dueDate)) +
+                (x.debt.installment > 0 ? ' · Cuota ' + fmt(x.debt.installment) : '') + '</span></div>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-db-pay="' + escapeHTML(x.debt.id) + '">Abonar</button></li>'
+          ).join('') + '</ul>' +
+          (conEnlace ? '<button type="button" class="nube-link debt-alert-link" data-go-deudas>Ver todas mis deudas</button>' : '') +
+        '</div>';
+      }
+      function avisoDeudasDelDia() {
+        if (document.documentElement.classList.contains('necesita-cuenta')) return;
+        const lista = attentionDebts();
+        if (!lista.length) return;
+        const clave = STORAGE_KEY + ':aviso-deudas', hoy = todayIso();
+        try { if (localStorage.getItem(clave) === hoy) return; localStorage.setItem(clave, hoy); } catch (error) { /* se avisa igual */ }
+        const venc = lista.filter(x => x.info.tipo === 'vencida').length;
+        showToast(venc ? 'Tienes ' + venc + (venc === 1 ? ' deuda vencida' : ' deudas vencidas') : 'Tienes ' + lista.length + (lista.length === 1 ? ' deuda por vencer' : ' deudas por vencer'), 'Ver', () => setView('deudas'));
+      }
+
       /* ---------- Pantalla ---------- */
       function renderDeudas() {
         const listEl = $('#dbList');
@@ -6891,11 +7020,21 @@
         const filterCount = $('#dbFilterCount');
         const debts = state.debts;
 
+        /* Avisos de vencimiento: en Deudas y en el Resumen */
+        const aviso = debtAlertHTML(false);
+        $('#dbAlertDeudas').innerHTML = aviso;
+        $('#dbAlertHome').innerHTML = debtAlertHTML(true);
+        const sel = $('#dbAlertDays');
+        if (sel) sel.value = String(alertDays());
+
         const owed = roundMoney(debts.reduce((s, d) => s + debtBalance(d), 0));
         const paid = roundMoney(debts.reduce((s, d) => s + debtPaid(d), 0));
         const total = roundMoney(debts.reduce((s, d) => s + d.amount, 0));
-        const pendingCount = debts.filter(d => debtBalance(d) > 0).length;
+        const pendientes = debts.filter(d => debtBalance(d) > 0);
+        const pendingCount = pendientes.length;
         const paidCount = debts.length - pendingCount;
+        const cuotas = roundMoney(pendientes.reduce((s, d) => s + (d.installment || 0), 0));
+        const conCuota = pendientes.filter(d => d.installment > 0).length;
 
         summaryEl.hidden = debts.length === 0;
         filterBar.hidden = debts.length === 0;
@@ -6906,7 +7045,7 @@
           summaryEl.innerHTML =
             chip('Debes en total', fmt(owed), pendingCount + (pendingCount === 1 ? ' deuda pendiente' : ' deudas pendientes'), 'var(--danger)', 'is-expense') +
             chip('Total abonado', fmt(paid), total > 0 ? Math.round((paid / total) * 100) + ' % de lo adeudado' : '—', 'var(--cyan-bright)', 'is-income') +
-            chip('Deudas registradas', String(debts.length), 'en total', 'var(--violet)', 'is-violet') +
+            chip('Cuotas al mes', fmt(cuotas), conCuota ? 'en ' + conCuota + (conCuota === 1 ? ' deuda' : ' deudas') : 'sin cuotas definidas', 'var(--violet)', 'is-violet') +
             chip('Deudas pagadas', String(paidCount), paidCount === 1 ? 'liquidada' : 'liquidadas', 'var(--brand)');
         }
 
@@ -6915,15 +7054,21 @@
         let visible = debts.slice();
         if (ui.dbFilter === 'pending') visible = visible.filter(d => debtBalance(d) > 0);
         if (ui.dbFilter === 'paid') visible = visible.filter(d => debtBalance(d) <= 0);
+        const rank = d => {
+          if (debtBalance(d) <= 0) return 3;
+          const i = debtDue(d);
+          return !i ? 2 : (i.tipo === 'vencida' ? 0 : (i.tipo === 'pronto' ? 1 : 2));
+        };
         visible.sort((a, b) => {
-          const pa = debtBalance(a) > 0 ? 0 : 1, pb = debtBalance(b) > 0 ? 0 : 1;
-          if (pa !== pb) return pa - pb;
+          const ra = rank(a), rb = rank(b);
+          if (ra !== rb) return ra - rb;
+          if (ra <= 1) return a.dueDate.localeCompare(b.dueDate);
           return a.date === b.date ? (b.createdAt || 0) - (a.createdAt || 0) : b.date.localeCompare(a.date);
         });
         filterCount.textContent = visible.length + (visible.length === 1 ? ' deuda' : ' deudas');
 
         if (!debts.length) {
-          listEl.innerHTML = emptyBlock('card', 'Aún no tienes deudas registradas', 'Anota una deuda y ve abonando hasta pagarla por completo. Puedes crear todas las que necesites.') +
+          listEl.innerHTML = emptyBlock('card', 'Aún no tienes deudas registradas', 'Anota una deuda, su cuota y su vencimiento, y ve abonando hasta pagarla por completo.') +
             '<div style="text-align:center;padding-bottom:.6rem"><button type="button" class="btn btn-primary btn-sm" data-new-debt>' + icon('plus') + 'Registrar mi primera deuda</button></div>';
           return;
         }
@@ -6939,22 +7084,27 @@
         const paid = debtPaid(debt);
         const balance = debtBalance(debt);
         const isPaid = balance <= 0;
+        const info = debtDue(debt);
         const pct = debt.amount > 0 ? Math.min(100, Math.round((paid / debt.amount) * 100)) : 0;
         const open = Boolean(ui.dbOpen[debt.id]);
         const n = debt.payments.length;
         const pays = debt.payments.slice().sort((a, b) => (a.date === b.date ? (b.createdAt || 0) - (a.createdAt || 0) : b.date.localeCompare(a.date)));
+        const estado = isPaid ? ['is-paid', 'Pagada'] : (info && info.tipo === 'vencida' ? ['is-overdue', 'Vencida'] : (info && info.tipo === 'pronto' ? ['is-soon', 'Por vencer'] : ['is-pending', 'Pendiente']));
 
-        let html = '<article class="debt-card' + (isPaid ? ' is-paid' : '') + '" data-debt-id="' + escapeHTML(debt.id) + '">' +
+        let html = '<article class="debt-card' + (isPaid ? ' is-paid' : (info && info.tipo === 'vencida' ? ' is-overdue' : (info && info.tipo === 'pronto' ? ' is-soon' : ''))) + '" data-debt-id="' + escapeHTML(debt.id) + '">' +
           '<div class="debt-top"><div style="min-width:0">' +
             '<h3 class="debt-name">' + escapeHTML(debt.name) + '</h3>' +
             '<p class="debt-meta"><span>' + icon('calendar') + escapeHTML(longDate(debt.date)) + '</span>' +
               (debt.method ? '<span class="debt-method">' + escapeHTML(debt.method) + '</span>' : '') + '</p>' +
-          '</div><span class="debt-state ' + (isPaid ? 'is-paid' : 'is-pending') + '">' + (isPaid ? 'Pagada' : 'Pendiente') + '</span></div>' +
+          '</div><span class="debt-state ' + estado[0] + '">' + estado[1] + '</span></div>' +
           (debt.description ? '<p class="debt-desc">' + escapeHTML(debt.description) + '</p>' : '') +
+          (info ? '<p class="debt-due ' + (info.tipo === 'vencida' ? 'is-overdue' : (info.tipo === 'pronto' ? 'is-soon' : '')) + '">' + icon('clock') +
+            '<span><strong>Próximo vencimiento:</strong> ' + escapeHTML(longDate(debt.dueDate)) + ' · ' + escapeHTML(dueText(info)) + '</span></p>' : '') +
           '<div class="debt-nums">' +
-            '<div class="debt-num is-main"><span class="debt-label">' + (isPaid ? 'Saldo pendiente' : 'Saldo pendiente') + '</span><span class="debt-val">' + fmt(balance) + '</span></div>' +
+            '<div class="debt-num is-main"><span class="debt-label">Saldo pendiente</span><span class="debt-val">' + fmt(balance) + '</span></div>' +
             '<div class="debt-num"><span class="debt-label">Deuda inicial</span><span class="debt-val">' + fmt(debt.amount) + '</span></div>' +
             '<div class="debt-num"><span class="debt-label">Abonado</span><span class="debt-val is-paid">' + fmt(paid) + '</span></div>' +
+            (debt.installment > 0 ? '<div class="debt-num"><span class="debt-label">Cuota mensual</span><span class="debt-val">' + fmt(debt.installment) + '</span></div>' : '') +
           '</div>' +
           '<div class="debt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Porcentaje pagado"><div class="debt-bar-fill" style="width:' + pct + '%"></div></div>' +
           '<p class="debt-pct">' + pct + ' % pagado · ' + n + (n === 1 ? ' abono' : ' abonos') + '</p>' +
@@ -6989,6 +7139,8 @@
         debtDateInput.value = debt ? debt.date : todayIso();
         debtMethodSelect.value = debt && METHODS.includes(debt.method) ? debt.method : 'Efectivo';
         debtDescInput.value = debt ? debt.description : '';
+        debtInstallmentInput.value = debt && debt.installment > 0 ? String(roundMoney(debt.installment)) : '';
+        debtDueInput.value = debt ? debt.dueDate : '';
         const hint = $('#debtAmountHint');
         const paid = debt ? debtPaid(debt) : 0;
         hint.hidden = !(debt && paid > 0);
@@ -7027,16 +7179,22 @@
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return debtFormError('Elige la fecha de la deuda.', debtDateInput);
         const method = METHODS.includes(debtMethodSelect.value) ? debtMethodSelect.value : '';
         const description = debtDescInput.value.trim().slice(0, 200);
+        const installment = roundMoney(parseAmount(debtInstallmentInput.value)) || 0;
+        const dueDate = debtDueInput.value;
+        if (installment < 0 || installment > amount) return debtFormError('La cuota mensual no puede ser mayor que el saldo de la deuda.', debtInstallmentInput);
+        if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return debtFormError('Revisa la fecha de vencimiento.', debtDueInput);
 
         if (editingDebtId) {
           const debt = findDebt(editingDebtId);
           if (!debt) { closeDebtModal(); return; }
           const paid = debtPaid(debt);
           if (amount < paid) return debtFormError('El saldo no puede ser menor a lo ya abonado (' + fmt(paid) + ').', debtAmountInput);
-          Object.assign(debt, { name: name, amount: amount, date: date, method: method, description: description });
+          const cambioFecha = dueDate !== debt.dueDate;
+          Object.assign(debt, { name: name, amount: amount, date: date, method: method, description: description, installment: installment, dueDate: dueDate });
+          if (cambioFecha || !debt.dueDay) debt.dueDay = dueDate ? Number(dueDate.slice(8, 10)) : 0;
           showToast('Deuda actualizada');
         } else {
-          state.debts.push({ id: 'db_' + newId(), name: name, amount: amount, date: date, method: method, description: description, payments: [], createdAt: Date.now() });
+          state.debts.push({ id: 'db_' + newId(), name: name, amount: amount, date: date, method: method, description: description, installment: installment, dueDate: dueDate, dueDay: dueDate ? Number(dueDate.slice(8, 10)) : 0, payments: [], createdAt: Date.now() });
           showToast('Deuda registrada · ' + name);
         }
         saveState();
@@ -7065,6 +7223,11 @@
         payMethodSelect.value = METHODS.includes(debt.method) ? debt.method : 'Efectivo';
         payNoteInput.value = '';
         payError.hidden = true;
+        payInstBtn.hidden = !(debt.installment > 0);
+        if (debt.installment > 0) payInstBtn.textContent = 'Pagar la cuota (' + fmt(Math.min(debt.installment, balance)) + ')';
+        payCuotaBox.hidden = !debt.dueDate;
+        payCuotaChk.checked = false;
+        actualizarCuotaPago();
         payModal.hidden = false;
         document.body.style.overflow = 'hidden';
         setTimeout(() => payAmountInput.focus(), 80);
@@ -7086,6 +7249,31 @@
         if (debt) payAmountInput.value = String(debtBalance(debt));
         payAmountInput.focus();
       });
+      function actualizarCuotaPago() {
+        const debt = findDebt(payingDebtId);
+        if (!debt || !debt.dueDate) return;
+        payCuotaHint = $('#payCuotaHint');
+        payCuotaHint.textContent = payCuotaChk.checked
+          ? 'El próximo vencimiento pasará al ' + longDate(nextDueIso(debt)) + '.'
+          : 'El vencimiento seguirá el ' + longDate(debt.dueDate) + '.';
+      }
+      let payCuotaHint = null;
+      payInstBtn.addEventListener('click', () => {
+        const debt = findDebt(payingDebtId);
+        if (!debt) return;
+        payAmountInput.value = String(Math.min(debt.installment, debtBalance(debt)));
+        payCuotaChk.checked = true;
+        actualizarCuotaPago();
+        payAmountInput.focus();
+      });
+      payAmountInput.addEventListener('input', () => {
+        const debt = findDebt(payingDebtId);
+        if (debt && debt.installment > 0 && debt.dueDate) {
+          payCuotaChk.checked = roundMoney(parseAmount(payAmountInput.value)) >= debt.installment - 0.005;
+          actualizarCuotaPago();
+        }
+      });
+      payCuotaChk.addEventListener('change', actualizarCuotaPago);
       $('#payForm').addEventListener('submit', event => {
         event.preventDefault();
         payError.hidden = true;
@@ -7105,6 +7293,7 @@
           note: payNoteInput.value.trim().slice(0, 80),
           createdAt: Date.now()
         });
+        if (payCuotaChk.checked && debt.dueDate && debtBalance(debt) > 0) debt.dueDate = nextDueIso(debt);
         ui.dbOpen[debt.id] = true;
         saveState();
         closePayModal();
@@ -7113,6 +7302,11 @@
         showToast(left <= 0 ? '¡Deuda pagada por completo! · ' + debt.name : 'Abono registrado · Saldo: ' + fmt(left));
       });
       $$('[data-close-pay]').forEach(el => el.addEventListener('click', closePayModal));
+      $('#dbAlertDays').addEventListener('change', event => {
+        state.settings.debtAlertDays = Number(event.target.value);
+        saveState();
+        renderAll();
+      });
 
       /* ---------- Eliminar ---------- */
       function deleteDebt(id) {
@@ -7160,6 +7354,7 @@
       }
 
       function handleDebtClick(target) {
+        if (target.closest('[data-go-deudas]')) { setView('deudas'); return true; }
         if (target.closest('[data-new-debt]')) { openDebtModal(null); return true; }
         const edit = target.closest('[data-db-edit]');
         if (edit) { openDebtModal(edit.dataset.dbEdit); return true; }
@@ -8641,6 +8836,7 @@
         fotos: photoStore,
         fotosUsadas: () => Array.from(new Set(state.transactions.filter(t => t.photoId).map(t => String(t.photoId)))),
         refrescar: () => renderAll(),
+        avisoDeudas: () => avisoDeudasDelDia(),
         borrarLocal: () => { CMApp.reemplazar(null); return photoStore.clear(); }
       };
 
@@ -8666,6 +8862,7 @@
       fillSettings();
       setView('resumen', true);
       setTimeout(cleanupOrphanPhotos, 2500);
+      setTimeout(avisoDeudasDelDia, 1500);
       /* Acceso directo del ícono de la app: "Nuevo movimiento" */
       try {
         const params = new URLSearchParams(location.search);
@@ -9244,7 +9441,7 @@
         var necesita = !sesion && !sesionGuardada();
         var raiz = document.documentElement, estaba = raiz.classList.contains('necesita-cuenta');
         raiz.classList.toggle('necesita-cuenta', necesita);
-        if (estaba && !necesita) { window.scrollTo(0, 0); App.refrescar(); }
+        if (estaba && !necesita) { window.scrollTo(0, 0); App.refrescar(); if (App.avisoDeudas) setTimeout(App.avisoDeudas, 900); }
         if (!estaba && necesita) { $('gateCorreo').value = ''; $('gatePass').value = ''; ponModo('crear'); }
       }
       async function enviarBienvenida() {

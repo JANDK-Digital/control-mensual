@@ -3,7 +3,7 @@
    - Los DATOS del usuario NO pasan por aquí: viven en su navegador (localStorage / IndexedDB).
    - Para publicar una versión nueva, cambia VERSION: los usuarios verán el aviso "Actualizar". */
 
-const VERSION = 'v1.5.1';
+const VERSION = 'v1.6.0';
 const CACHE = 'control-mensual-' + VERSION;
 
 /* Archivos imprescindibles: si falta alguno, la instalación falla */
